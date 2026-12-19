@@ -1,0 +1,1584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.2.0",
+  "description": "The shape of a Skill Card, version 1.2. The `version` member is the source of truth for this schema's version.",
+  "type": "object",
+  "required": [
+    "schema",
+    "skill",
+    "version",
+    "what_it_does",
+    "what_it_needs",
+    "what_it_touches",
+    "what_is_known",
+    "who_stands_behind_it",
+    "which_files",
+    "about_this_card"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "Skill Card v1.2",
+      "description": "Filled by the pipeline. The version of the schema the card follows."
+    },
+    "skill": {
+      "type": "string",
+      "description": "Filled by the pipeline. The name of the skill."
+    },
+    "version": {
+      "type": "string",
+      "description": "Filled by the pipeline. The repository and the short commit the files were read at, for example anthropics/skills at 2c5958ec."
+    },
+    "what_it_does": {
+      "type": "object",
+      "required": [
+        "name",
+        "summary",
+        "tasks",
+        "outputs",
+        "sample_output",
+        "inputs",
+        "when_input_is_missing",
+        "exclusions",
+        "adoption"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Filled by the pipeline. The name field of the SKILL.md frontmatter exactly as written, or the name of the folder when the frontmatter has none."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Two to four sentences. What the skill is made of and does, on what material, what comes out, and when to use it. Only from the files of the skill."
+        },
+        "tasks": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "One task the skill covers, as a short phrase. Three to seven items."
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "outputs": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "what",
+                  "kind",
+                  "form",
+                  "destination"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "description": "One kind of result, in a few words."
+                  },
+                  "kind": {
+                    "enum": [
+                      "information",
+                      "recommendation",
+                      "action",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list. information is anything handed back or written as a file, recommendation is advice the user decides on, action is a change to something outside, such as a deployment, a sent message or a database change."
+                  },
+                  "form": {
+                    "type": "string",
+                    "description": "The format of the result, for example Python file or message to the user."
+                  },
+                  "destination": {
+                    "type": "string",
+                    "description": "Where the result ends up, for example a path the files state, a path the agent chooses, a message to the user or an action through a tool."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "sample_output": {
+          "type": "string",
+          "description": "One short sample of what comes out, quoted from the files, such as a printed message, a line of a report or the name of a file that is written. Never the command that produces it. not declared when the files show commands but no output."
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "what",
+                  "type",
+                  "required",
+                  "for",
+                  "example"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "what": {
+                    "type": "string",
+                    "description": "One kind of input, in a few words."
+                  },
+                  "type": {
+                    "type": "string",
+                    "description": "The form of the input, for example a PDF file or a question in natural language."
+                  },
+                  "required": {
+                    "enum": [
+                      "required",
+                      "optional",
+                      "conditional",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list."
+                  },
+                  "for": {
+                    "type": "string",
+                    "description": "The task or the case the input belongs to, for example every task."
+                  },
+                  "example": {
+                    "type": "string",
+                    "description": "One example value quoted from the files, or not declared."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "when_input_is_missing": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "case",
+                  "behaviour"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "case": {
+                    "type": "string",
+                    "description": "One case in which an input is missing or unclear."
+                  },
+                  "behaviour": {
+                    "type": "string",
+                    "description": "What the files say happens in that case."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "exclusions": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "One use the author rules out, as a short phrase. Only what the files state. A limit that a check found does not belong here."
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "adoption": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "registry",
+                      "installs",
+                      "first_seen",
+                      "counts",
+                      "read"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry": {
+                        "type": "string",
+                        "description": "skills.sh"
+                      },
+                      "installs": {
+                        "type": "string",
+                        "description": "The install count exactly as the listing shows it."
+                      },
+                      "first_seen": {
+                        "type": "string",
+                        "description": "The date the listing gives for when the skill was first seen, or not declared."
+                      },
+                      "counts": {
+                        "type": "string",
+                        "description": "What the count belongs to, for example the skill."
+                      },
+                      "read": {
+                        "type": "string",
+                        "description": "The date the listing was read."
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "registry",
+                      "stars",
+                      "forks",
+                      "counts",
+                      "read"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "registry": {
+                        "type": "string",
+                        "description": "GitHub"
+                      },
+                      "stars": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The number of stars, as a number."
+                      },
+                      "forks": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The number of forks, as a number."
+                      },
+                      "counts": {
+                        "type": "string",
+                        "description": "What the counts belong to, for example the anthropics/skills repository, which holds other skills too."
+                      },
+                      "read": {
+                        "type": "string",
+                        "description": "The date the record was read."
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        }
+      }
+    },
+    "what_it_needs": {
+      "type": "object",
+      "required": [
+        "compatibility",
+        "software_dependencies",
+        "credentials",
+        "cost"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "compatibility": {
+          "type": "object",
+          "required": [
+            "harnesses",
+            "models",
+            "capabilities",
+            "fits"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "harnesses": {
+              "type": "string",
+              "description": "The harnesses the files name as needed, or not declared."
+            },
+            "models": {
+              "type": "string",
+              "description": "The models the files name as needed, or not declared."
+            },
+            "capabilities": {
+              "enum": [
+                "tool calling",
+                "vision",
+                "code execution",
+                "structured output",
+                "long context",
+                "other",
+                "none",
+                "not declared",
+                "not examined",
+                "unknown"
+              ],
+              "description": "The capabilities the files name as needed, as words from the list separated by commas, or not declared."
+            },
+            "fits": {
+              "type": "object",
+              "required": [
+                "Agent Skills specification",
+                "Codex",
+                "Claude Code",
+                "ClawHub"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "Agent Skills specification": {
+                  "description": "One line that starts with fits, fits with a display cut, does not fit or not checked, followed by the sizes that decide it. The rules are in the Requirements guide and the sizes are measured by the pipeline.",
+                  "$ref": "#/$defs/fits_value"
+                },
+                "Codex": {
+                  "description": "One line of the same form for Codex.",
+                  "$ref": "#/$defs/fits_value"
+                },
+                "Claude Code": {
+                  "description": "One line of the same form for Claude Code.",
+                  "$ref": "#/$defs/fits_value"
+                },
+                "ClawHub": {
+                  "description": "One line of the same form for ClawHub.",
+                  "$ref": "#/$defs/fits_value"
+                }
+              }
+            }
+          }
+        },
+        "software_dependencies": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "kind",
+                  "version",
+                  "for"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of one package, runtime, binary or piece of hardware."
+                  },
+                  "kind": {
+                    "enum": [
+                      "package",
+                      "runtime",
+                      "binary",
+                      "hardware",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "The version as the files state it, or not declared."
+                  },
+                  "for": {
+                    "enum": [
+                      "install",
+                      "run",
+                      "example",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list. example means that it is only needed when the agent follows a code example."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "credentials": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "name",
+                  "used_for",
+                  "from",
+                  "goes_to"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "API key",
+                      "token",
+                      "password",
+                      "certificate",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The name the files use for the secret, for example the name of a variable. Never the value of a secret."
+                  },
+                  "used_for": {
+                    "type": "string",
+                    "description": "What the secret is used for."
+                  },
+                  "from": {
+                    "enum": [
+                      "environment variable",
+                      "prompt to the user",
+                      "command argument",
+                      "file",
+                      "unknown",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined"
+                    ],
+                    "description": "A word from the list, for where the skill gets the secret."
+                  },
+                  "goes_to": {
+                    "type": "string",
+                    "description": "stays on the machine, or the host the secret leaves to."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "context_tokens",
+            "run_tokens",
+            "services"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "context_tokens": {
+              "type": "object",
+              "required": [
+                "discovery",
+                "load",
+                "on_demand",
+                "on_demand_files"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "discovery": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Filled by the pipeline. The estimated tokens of the description that an agent reads when it selects a skill."
+                },
+                "load": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Filled by the pipeline. The estimated tokens of SKILL.md."
+                },
+                "on_demand": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Filled by the pipeline. The estimated tokens of the files under on_demand_files."
+                },
+                "on_demand_files": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "description": "The path of one document that the instructions tell the agent to read when a task needs it, as the file list writes it. Not a script that is run, not a license file, not an image, never SKILL.md."
+                      }
+                    },
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    }
+                  ]
+                }
+              }
+            },
+            "run_tokens": {
+              "type": "string",
+              "description": "The tokens a run consumed, only as an evaluation measured them, otherwise not examined."
+            },
+            "services": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "needs",
+                      "price",
+                      "quota",
+                      "calls_per_use"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "One service with a price, a quota or a rate limit that the files say the skill uses."
+                      },
+                      "needs": {
+                        "enum": [
+                          "API key",
+                          "account",
+                          "subscription",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list."
+                      },
+                      "price": {
+                        "type": "string",
+                        "description": "What the files state about the price, or not declared. Never a computed or estimated price."
+                      },
+                      "quota": {
+                        "type": "string",
+                        "description": "What the files state about a quota or a rate limit, or not declared."
+                      },
+                      "calls_per_use": {
+                        "type": "string",
+                        "description": "The number of calls one use makes as the files state it, or not declared."
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "what_it_touches": {
+      "type": "object",
+      "required": [
+        "side_effects",
+        "network_access",
+        "tools_and_permissions",
+        "machine_access"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "side_effects": {
+          "type": "object",
+          "required": [
+            "install",
+            "run",
+            "changes"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "install": {
+              "enum": [
+                "read only",
+                "changes state",
+                "other",
+                "none",
+                "not declared",
+                "not examined",
+                "unknown"
+              ],
+              "description": "A word from the list, for what setting the skill up does as the files describe it."
+            },
+            "run": {
+              "enum": [
+                "read only",
+                "changes state",
+                "other",
+                "none",
+                "not declared",
+                "not examined",
+                "unknown"
+              ],
+              "description": "A word from the list, for what using the skill does."
+            },
+            "changes": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "what",
+                      "affects",
+                      "confirmation",
+                      "reversible"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "what": {
+                        "type": "string",
+                        "description": "One kind of change, in a few words."
+                      },
+                      "affects": {
+                        "enum": [
+                          "workspace",
+                          "user home",
+                          "system",
+                          "shell environment",
+                          "software environment",
+                          "external service",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list."
+                      },
+                      "confirmation": {
+                        "enum": [
+                          "yes",
+                          "no",
+                          "not declared",
+                          "other",
+                          "none",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list. yes only when the files say that a confirmation is asked first."
+                      },
+                      "reversible": {
+                        "enum": [
+                          "yes",
+                          "no",
+                          "not declared",
+                          "other",
+                          "none",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list. yes or no only when the files say so."
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            }
+          }
+        },
+        "network_access": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "host",
+                  "purpose",
+                  "when",
+                  "sends",
+                  "receives"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "host": {
+                    "type": "string",
+                    "description": "One host or service the skill contacts when it is installed or used, as the files name it."
+                  },
+                  "purpose": {
+                    "enum": [
+                      "data source",
+                      "install",
+                      "publish",
+                      "auth",
+                      "telemetry",
+                      "model call",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list."
+                  },
+                  "when": {
+                    "type": "string",
+                    "description": "When the connection is made."
+                  },
+                  "sends": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "credential",
+                            "location",
+                            "user content",
+                            "file content",
+                            "query text",
+                            "none",
+                            "other",
+                            "not declared",
+                            "not examined",
+                            "unknown"
+                          ],
+                          "description": "A word from the list, for one kind of data that goes to the host."
+                        }
+                      },
+                      {
+                        "$ref": "#/$defs/empty_word"
+                      }
+                    ]
+                  },
+                  "receives": {
+                    "type": "string",
+                    "description": "What comes back from the host."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "tools_and_permissions": {
+          "type": "object",
+          "required": [
+            "allowed_tools",
+            "tools"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "allowed_tools": {
+              "type": "string",
+              "description": "The allowed-tools field of the SKILL.md frontmatter quoted in full, or none."
+            },
+            "tools": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "tool",
+                      "kind",
+                      "for",
+                      "origin"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tool": {
+                        "type": "string",
+                        "description": "One tool, command, program, server or permission the skill uses, as the files name it."
+                      },
+                      "kind": {
+                        "enum": [
+                          "agent tool",
+                          "shell command",
+                          "program",
+                          "external server",
+                          "permission",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list."
+                      },
+                      "for": {
+                        "type": "string",
+                        "description": "What it is used for."
+                      },
+                      "origin": {
+                        "enum": [
+                          "built in",
+                          "skill",
+                          "third party",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list. skill means that the skill brings it along."
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            }
+          }
+        },
+        "machine_access": {
+          "type": "object",
+          "required": [
+            "paths",
+            "settings"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "paths": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "path",
+                      "operation",
+                      "scope"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "One path or naming pattern the skill reads, writes or deletes."
+                      },
+                      "operation": {
+                        "enum": [
+                          "read",
+                          "write",
+                          "delete",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list. A change in place is a write."
+                      },
+                      "scope": {
+                        "enum": [
+                          "workspace",
+                          "skill folder",
+                          "user home",
+                          "system",
+                          "unknown",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined"
+                        ],
+                        "description": "A word from the list."
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            },
+            "settings": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "access",
+                      "reason"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "The name of one environment variable or configuration item that is not a secret."
+                      },
+                      "access": {
+                        "enum": [
+                          "read",
+                          "set",
+                          "other",
+                          "none",
+                          "not declared",
+                          "not examined",
+                          "unknown"
+                        ],
+                        "description": "A word from the list."
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "The reason the files give, or none given."
+                      }
+                    }
+                  }
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "what_is_known": {
+      "type": "object",
+      "required": [
+        "checks",
+        "vulnerabilities",
+        "risks",
+        "limitations",
+        "known_problems",
+        "evaluations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "tool",
+                  "date",
+                  "scope",
+                  "result",
+                  "report"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "C1, C2 and so on, in the order of the collected checks."
+                  },
+                  "tool": {
+                    "type": "string",
+                    "description": "The checker, where the check comes from and its version, for example Snyk, skills.sh audit, version not stated."
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "The date the check ran, as its page or report states it."
+                  },
+                  "scope": {
+                    "type": "string",
+                    "description": "The files or the package the check says it examined, or unknown."
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "The verdict word in lower case as the check gives it, then the risk level and what was found, in one short phrase."
+                  },
+                  "report": {
+                    "type": "string",
+                    "description": "The address or the file of the full report."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "vulnerabilities": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "finding",
+                  "check",
+                  "severity",
+                  "location",
+                  "status",
+                  "fix"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "finding": {
+                    "type": "string",
+                    "description": "One issue that a check itself lists as an issue, an alert or a failed check, with the tool's own name and code for it."
+                  },
+                  "check": {
+                    "type": "string",
+                    "description": "The id of the check that found it."
+                  },
+                  "severity": {
+                    "type": "string",
+                    "description": "The severity and the confidence as the tool rated them."
+                  },
+                  "location": {
+                    "type": "string",
+                    "description": "The file and the place as the tool states them, or not stated."
+                  },
+                  "status": {
+                    "enum": [
+                      "open",
+                      "fixed",
+                      "accepted",
+                      "false positive",
+                      "disputed",
+                      "other",
+                      "none",
+                      "not declared",
+                      "not examined",
+                      "unknown"
+                    ],
+                    "description": "A word from the list. open unless the tool says otherwise."
+                  },
+                  "fix": {
+                    "type": "string",
+                    "description": "The fix as the tool states it, or not stated."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "risks": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "risk",
+                  "source",
+                  "severity",
+                  "mitigation",
+                  "taxonomy"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "risk": {
+                    "type": "string",
+                    "description": "One sentence that says what could happen to the user, their data, their system or third parties, and under which condition."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Who identified the risk, as words from the list separated by commas. author when the files state the risk, check with the id of the check when a check describes it, model when the model that fills the card reads it from the files."
+                  },
+                  "severity": {
+                    "type": "string",
+                    "description": "The severity as a source rated it, with the source, otherwise none."
+                  },
+                  "mitigation": {
+                    "type": "string",
+                    "description": "What mitigates the risk and whether the files say it is in place, or none stated."
+                  },
+                  "taxonomy": {
+                    "type": "string",
+                    "description": "A link to the matching entry of a risk taxonomy when one was looked up, otherwise not examined."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "limitations": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "One sentence from the files on what the skill cannot do or where it degrades."
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "known_problems": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "problem",
+                  "workaround"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "problem": {
+                    "type": "string",
+                    "description": "One problem the files name."
+                  },
+                  "workaround": {
+                    "type": "string",
+                    "description": "The way around it as the files state it."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "evaluations": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "tasks",
+                  "setup",
+                  "result",
+                  "date",
+                  "by",
+                  "report"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "E1, E2 and so on."
+                  },
+                  "tasks": {
+                    "type": "string",
+                    "description": "The benchmark or task set, with the number of tasks and attempts."
+                  },
+                  "setup": {
+                    "type": "string",
+                    "description": "The harness and the model the agent ran with, with versions."
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "The scores or observations as the evaluator gave them, with and without the skill where both were measured."
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "The date of the run."
+                  },
+                  "by": {
+                    "type": "string",
+                    "description": "Who ran it."
+                  },
+                  "report": {
+                    "type": "string",
+                    "description": "The address or the file of the run record."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        }
+      }
+    },
+    "who_stands_behind_it": {
+      "type": "object",
+      "required": [
+        "authorship",
+        "license",
+        "maintenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "authorship": {
+          "type": "object",
+          "required": [
+            "author",
+            "publisher",
+            "signer",
+            "contact"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "author": {
+              "type": "string",
+              "description": "The author as the files state it, with where it is stated, for example Anthropic, PBC, from the license file. not declared when the files name nobody."
+            },
+            "publisher": {
+              "type": "string",
+              "description": "The organisation or the account that owns the place the files come from, for example the anthropics organisation on GitHub."
+            },
+            "signer": {
+              "type": "string",
+              "description": "Who signed the files, or none when the files and the collected sources show no signature."
+            },
+            "contact": {
+              "type": "string",
+              "description": "An address or a page the files give for questions or problems, or not declared."
+            }
+          }
+        },
+        "license": {
+          "type": "object",
+          "required": [
+            "frontmatter",
+            "license_file",
+            "registry",
+            "repository"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "frontmatter": {
+              "type": "string",
+              "description": "Filled by the pipeline. The license field of the SKILL.md frontmatter exactly as written."
+            },
+            "license_file": {
+              "type": "string",
+              "description": "The name of the license file in the folder and its terms in one clause, or none when the folder holds no license file."
+            },
+            "registry": {
+              "type": "string",
+              "description": "The license the registry listing shows, or not declared."
+            },
+            "repository": {
+              "type": "string",
+              "description": "The license that GitHub detects for the repository, written like this: MIT, as GitHub detects it. none when GitHub detects no license."
+            }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "required": [
+            "last_change",
+            "registry_update",
+            "deprecated",
+            "first_seen",
+            "content_changes",
+            "releases",
+            "last_release"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "last_change": {
+              "type": "string",
+              "description": "The date of the newest commit to the skill folder."
+            },
+            "registry_update": {
+              "type": "string",
+              "description": "The date of the last update that the registry shows for the skill, or not declared."
+            },
+            "deprecated": {
+              "type": "string",
+              "description": "A deprecation notice quoted from the files or the registry, or not declared."
+            },
+            "first_seen": {
+              "type": "string",
+              "description": "The date of the oldest commit to the skill folder that was collected."
+            },
+            "content_changes": {
+              "description": "The number of commits to the skill folder that were collected, as a number, or 100 or more when the collected list stops at 100.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "const": "100 or more"
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            },
+            "releases": {
+              "description": "The number of releases of the repository, as a number, or 100 or more when the collected list stops at 100.",
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "const": "100 or more"
+                },
+                {
+                  "$ref": "#/$defs/empty_word"
+                }
+              ]
+            },
+            "last_release": {
+              "type": "string",
+              "description": "The date of the newest release, or none."
+            }
+          }
+        }
+      }
+    },
+    "which_files": {
+      "type": "object",
+      "required": [
+        "version",
+        "source",
+        "files",
+        "counts",
+        "composition"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "object",
+          "required": [
+            "hash",
+            "left_out",
+            "author_version",
+            "registry_version",
+            "commit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hash": {
+              "type": "string",
+              "description": "Filled by the pipeline. The hash over the files of the skill."
+            },
+            "left_out": {
+              "type": "string",
+              "description": "Filled by the pipeline. The files that are listed but are not part of the hash, or none."
+            },
+            "author_version": {
+              "type": "string",
+              "description": "Filled by the pipeline. The version the author states in the SKILL.md frontmatter."
+            },
+            "registry_version": {
+              "type": "string",
+              "description": "Filled by the pipeline. The version the registry states."
+            },
+            "commit": {
+              "type": "string",
+              "description": "Filled by the pipeline. The short commit the files were read at, or none."
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "kind",
+            "location",
+            "commit",
+            "retrieved",
+            "also_listed_on",
+            "homepage",
+            "produced_by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "Filled by the pipeline. repository or local path."
+            },
+            "location": {
+              "type": "string",
+              "description": "Filled by the pipeline. The place the files were read from, for example GitHub anthropics/skills, path skills/webapp-testing."
+            },
+            "commit": {
+              "type": "string",
+              "description": "Filled by the pipeline. The short commit the files were read at, or none."
+            },
+            "retrieved": {
+              "type": "string",
+              "description": "Filled by the pipeline. The date the files were read."
+            },
+            "also_listed_on": {
+              "type": "string",
+              "description": "Filled by the pipeline. The registry that lists the skill, with the address of the listing."
+            },
+            "homepage": {
+              "type": "string",
+              "description": "Filled by the pipeline. The homepage the SKILL.md frontmatter states."
+            },
+            "produced_by": {
+              "type": "string",
+              "description": "Filled by the pipeline. The tool that generated the files, as the files state it."
+            }
+          }
+        },
+        "files": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "bytes",
+                  "sha256",
+                  "kind",
+                  "in_hash",
+                  "executable"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Filled by the pipeline. The path of one file inside the skill folder."
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Filled by the pipeline. Its size."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "Filled by the pipeline. The sha256 of its content."
+                  },
+                  "kind": {
+                    "enum": [
+                      "script",
+                      "document",
+                      "data",
+                      "binary"
+                    ],
+                    "description": "Filled by the pipeline. A word from the list."
+                  },
+                  "in_hash": {
+                    "type": "boolean",
+                    "description": "Filled by the pipeline. Whether the file is part of the hash."
+                  },
+                  "executable": {
+                    "type": "boolean",
+                    "description": "Filled by the pipeline. Whether the file is marked as executable."
+                  }
+                }
+              }
+            },
+            {
+              "$ref": "#/$defs/empty_word"
+            }
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "script",
+            "document",
+            "data",
+            "binary"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "script": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Filled by the pipeline. The number of scripts."
+            },
+            "document": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Filled by the pipeline. The number of documents."
+            },
+            "data": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Filled by the pipeline. The number of data files."
+            },
+            "binary": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Filled by the pipeline. The number of binary files."
+            }
+          }
+        },
+        "composition": {
+          "enum": [
+            "instructions only",
+            "instructions with scripts"
+          ],
+          "description": "Filled by the pipeline. A word from the list."
+        }
+      }
+    },
+    "about_this_card": {
+      "type": "object",
+      "required": [
+        "schema",
+        "date",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "Skill Card v1.2",
+          "description": "Filled by the pipeline. The version of the schema the card follows."
+        },
+        "date": {
+          "type": "string",
+          "description": "Filled by the pipeline. The date the card was made."
+        },
+        "by": {
+          "type": "string",
+          "description": "Filled by the pipeline. What made the card, from which material, and what was not checked."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "empty_word": {
+      "type": "string",
+      "enum": [
+        "none",
+        "not declared",
+        "not examined",
+        "unknown"
+      ]
+    },
+    "fits_value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/empty_word"
+        },
+        {
+          "type": "string",
+          "pattern": "^(fits with a display cut|fits|does not fit|not checked)\\b"
+        }
+      ]
+    }
+  }
+}
