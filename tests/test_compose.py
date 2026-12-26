@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from skillcard import read_json, read_template
+from skillcard import card_form, read_json, read_schema, word_lists
 from skillcard.cli import run
 from skillcard.collect import collect
 from skillcard.compose import compose, instruction, material, read_answer
@@ -176,7 +176,7 @@ def test_the_model_writes_five_sections_and_the_pipeline_the_rest(run_dir: Path)
         "on_demand_files": "none",
     }
     assert card["which_files"]["version"]["hash"].startswith("sha256:d2b31cc7")
-    assert list(card) == list(read_template()["card"])
+    assert list(card) == list(card_form(read_schema()))
 
 
 def test_a_card_written_with_a_model_passes_validation(skill: Path, tmp_path: Path) -> None:
@@ -222,6 +222,7 @@ def test_the_model_gets_the_rules_the_template_the_guides_and_every_text_file(
     assert "<!--" not in system  # the note on where the prompt structure comes from is not sent
     assert '"word_lists"' in system and '"which_files"' not in system
     assert "Filling guide, Permissions" in system and "## 1. Overview" in system
+    assert "Filling guide, Version (Skill Card v1.3)" in system
     assert "Run `python scripts/greet.py NAME`" in user
     assert 'print(f"Hello, {sys.argv[1]}!")' in user
     assert "A binary file. Its content is not shown." in user and "PNG" not in user
@@ -358,11 +359,13 @@ def test_an_answer_inside_a_code_fence_is_read() -> None:
     assert sections == SECTIONS and evidence == EVIDENCE
 
 
-def test_the_prompt_version_changes_with_the_template() -> None:
-    template = read_template()
-    changed = copy.deepcopy(template)
-    changed["word_lists"]["what_it_does.outputs[].kind"].append("something new")
-    assert instruction(template) != instruction(changed)
+def test_the_prompt_version_changes_with_the_schema_form() -> None:
+    schema = read_schema()
+    form = card_form(schema)
+    words = word_lists(schema)
+    changed = copy.deepcopy(words)
+    changed["what_it_does.outputs[].kind"].append("something new")
+    assert instruction(form, words) != instruction(form, changed)
 
 
 def test_without_a_key_no_model_is_named() -> None:

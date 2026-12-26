@@ -5,7 +5,7 @@ Entry point for coding agents in this repo. See https://agents.md.
 This repo holds the Skill Card schema, the generated cards, and the pipeline that generates them. Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Layout
-- `schema/skill-card-v1.2.md` — the schema. `schema/guides/*-filling-guide.md` — how to fill in each section. `schema/preamble.md` — shared preamble. The shape of `card.json` is written down in `schema/card-template.json`.
+- `schema/card/<version>/` — each schema version's JSON Schema, prose spec and filling guides; `schema/latest` names the current version. The pipeline derives its card form and word lists from the current schema.
 - `src/skillcard/` — the pipeline: `identify.py` → `collect/` → `compose.py` → `validate.py` → `render.py`, run in order by `cli.py`. `collect/` holds one file per source. `model.py` is the only place that calls a model, and `prompt.md` is its instruction. Every request to another machine goes through `net.py`.
 - `cards/` — generated cards, each a `.json` and a `.md`.
 - `tests/` — offline tests; `tests/fixtures/hello-skill` is the sample skill.

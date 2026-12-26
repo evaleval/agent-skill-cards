@@ -18,6 +18,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
+      "type": "string",
       "const": "1.3.0",
       "description": "Filled by the pipeline. The version of the schema the card follows."
     },

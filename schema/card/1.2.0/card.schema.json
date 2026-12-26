@@ -18,6 +18,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
+      "type": "string",
       "const": "Skill Card v1.2",
       "description": "Filled by the pipeline. The version of the schema the card follows."
     },

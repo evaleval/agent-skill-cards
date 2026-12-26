@@ -6,6 +6,8 @@ the card after this one, so the card that was checked is the card that ships.
 The checks here look at the form of the card and need no model. They do not check whether
 what a field says is true. A check of that kind is added as one more function that returns
 an entry of the same form, and it reports into the same file.
+
+
 """
 
 from __future__ import annotations
@@ -19,11 +21,12 @@ from pathlib import Path
 
 from skillcard import (
     EMPTY_WORDS,
-    SCHEMA,
     SECTIONS,
-    SUPPORTED_SCHEMAS,
+    card_form,
     read_json,
-    read_template,
+    read_schema,
+    schema_version,
+    supported_schemas,
     write_json,
 )
 from skillcard.identify import content_hash, list_files
@@ -109,13 +112,14 @@ def plain_text_problems(value: object, where: str = "card") -> list[str]:
 @functools.cache
 def _card_form() -> dict | None:
     try:
-        return read_template()["card"]
-    except (OSError, ValueError, KeyError):
+        return card_form(read_schema())
+    except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
 def card_checks(card: dict) -> list[dict]:
     """Checks that need only the card, so they also run on a card that is already committed."""
+    current_schema = schema_version()
     card = copy.deepcopy(card)
     which = card.get("which_files")
     if isinstance(which, dict):
@@ -169,13 +173,15 @@ def card_checks(card: dict) -> list[dict]:
     missing = [section for section in SECTIONS if not isinstance(card.get(section), dict)]
     blanks = blank_values(card)
     form = _card_form()
-    shape = ["the card template was not found"] if form is None else shape_problems(card, form)
-    plain_text = plain_text_problems(card) if card.get("schema") == SCHEMA else []
+    shape = ["the card schema could not be read"] if form is None else shape_problems(card, form)
+    plain_text = plain_text_problems(card) if card.get("schema") == current_schema else []
     return [
         {
             "check": "the card names the schema it follows",
-            "passed": card.get("schema") in SUPPORTED_SCHEMAS,
-            "detail": [] if card.get("schema") in SUPPORTED_SCHEMAS else [str(card.get("schema"))],
+            "passed": card.get("schema") in supported_schemas(),
+            "detail": (
+                [] if card.get("schema") in supported_schemas() else [str(card.get("schema"))]
+            ),
         },
         {
             "check": "the card has the seven sections of the schema",
@@ -242,9 +248,14 @@ def evidence_check(run_dir: Path) -> dict:
 
 def _validate_source_only(run_dir: Path, snapshot: dict) -> dict:
     """Check a source-specific supplement and its link to an existing content card."""
+    current_schema = schema_version()
     supplement = read_json(run_dir / "source-card.json")
-    template = read_template()
-    shape = shape_problems(supplement.get("sections"), source_only_form(template["card"]))
+    form = _card_form()
+    shape = (
+        ["the card schema could not be read"]
+        if form is None
+        else shape_problems(supplement.get("sections"), source_only_form(form))
+    )
     blanks = blank_values(supplement.get("sections"))
     plain_text = plain_text_problems(supplement)
     expected_reference = snapshot.get("known", {}).get("reuse_card")
@@ -261,8 +272,12 @@ def _validate_source_only(run_dir: Path, snapshot: dict) -> dict:
     checks = [
         {
             "check": "the source supplement names the current schema",
-            "passed": supplement.get("schema") == SCHEMA,
-            "detail": [] if supplement.get("schema") == SCHEMA else [str(supplement.get("schema"))],
+            "passed": supplement.get("schema") == current_schema,
+            "detail": (
+                []
+                if supplement.get("schema") == current_schema
+                else [str(supplement.get("schema"))]
+            ),
         },
         {
             "check": "the source supplement has only the source-specific template fields",

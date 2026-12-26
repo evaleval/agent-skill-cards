@@ -26,15 +26,18 @@ import time
 import unicodedata
 from datetime import date
 from pathlib import Path
+from typing import cast
 
 from skillcard import (
-    SCHEMA,
     __version__,
+    card_form,
     quoted,
     read_frontmatter,
     read_json,
-    read_template,
-    schema_dir,
+    read_schema,
+    schema_version,
+    schema_version_dir,
+    word_lists,
     write_json,
 )
 from skillcard.collect import describe
@@ -81,8 +84,8 @@ def estimate_tokens(size_in_bytes: int) -> int:
     return (size_in_bytes + 2) // 4
 
 
-def empty_card(template: dict) -> dict:
-    """Return a card in the shape of the template in which every slot holds "not examined"."""
+def empty_card(form: dict) -> dict:
+    """Return a card in the shape of the form in which every slot holds "not examined"."""
 
     def empty(slot: object) -> object:
         return (
@@ -91,21 +94,24 @@ def empty_card(template: dict) -> dict:
             else NOT_EXAMINED
         )
 
-    return empty(template["card"])
+    return cast(dict, empty(form))
 
 
-def instruction(template: dict, model_form: dict | None = None) -> str:
-    """Return the instruction for the model: the prompt, the template and the filling guides."""
+def instruction(form: dict, words: dict[str, list[str]], model_form: dict | None = None) -> str:
+    """Return the instruction for the model: the prompt, the form and the filling guides."""
     prompt = Path(__file__).with_name("prompt.md").read_text(encoding="utf-8")
     prompt = re.sub(r"<!--.*?-->\s*", "", prompt, flags=re.DOTALL)
-    form = {key: template[key] for key in ("how_to_read", "word_lists")}
-    form["card"] = model_form or {key: template["card"][key] for key in MODEL_SECTIONS}
-    schema = next(iter(sorted(schema_dir().glob("skill-card-v*.md"), reverse=True)))
-    guides = sorted((schema_dir() / "guides").glob("*-filling-guide.md"))
+    template = {
+        "word_lists": words,
+        "card": model_form or {key: form[key] for key in MODEL_SECTIONS},
+    }
+    version_dir = schema_version_dir()
+    schema = next(iter(sorted(version_dir.glob("skill-card-v*.md"), reverse=True)))
+    guides = sorted((version_dir / "guides").glob("*-filling-guide.md"))
     return "\n\n".join(
         [
             prompt.strip(),
-            "## The template\n\n" + json.dumps(form, indent=1, ensure_ascii=False),
+            "## The template\n\n" + json.dumps(template, indent=1, ensure_ascii=False),
             "## The fields of the schema\n\n" + schema.read_text(encoding="utf-8").strip(),
             "## The filling guides",
             *(guide.read_text(encoding="utf-8").strip() for guide in guides),
@@ -331,7 +337,7 @@ def fill_by_pipeline(card: dict, snapshot: dict, log: list[dict], run_dir: Path,
 
     # The folder name stands in when the frontmatter has no name.
     name = one_line(quoted(frontmatter.get("name"), empty=snapshot["skill"]), MAX_LABEL_LENGTH)
-    card["schema"] = SCHEMA
+    card["schema"] = schema_version()
     card["skill"] = name
     card["version"] = (
         f"{place.removeprefix('GitHub ').split(', path ')[0]} at {short_commit}"
@@ -412,7 +418,11 @@ def fill_by_pipeline(card: dict, snapshot: dict, log: list[dict], run_dir: Path,
         "counts": counts,
         "composition": "instructions with scripts" if counts["script"] else "instructions only",
     }
-    card["about_this_card"] = {"schema": SCHEMA, "date": date.today().isoformat(), "by": by}
+    card["about_this_card"] = {
+        "schema": schema_version(),
+        "date": date.today().isoformat(),
+        "by": by,
+    }
 
 
 def compose(run_dir: Path, model=None) -> dict:
@@ -425,11 +435,13 @@ def compose(run_dir: Path, model=None) -> dict:
     and the rendering are to be run again, because their files describe the earlier card.
     """
     snapshot = read_json(run_dir / "snapshot.json")
-    log = read_json(run_dir / "sources" / "log.json")
-    template = read_template()
+    log = cast(list[dict], read_json(run_dir / "sources" / "log.json"))
+    schema = read_schema()
+    form = card_form(schema)
+    words = word_lists(schema)
     if snapshot.get("known", {}).get("action") == "SOURCE_ONLY":
-        return _compose_source_only(run_dir, snapshot, log, template, model)
-    card = empty_card(template)
+        return _compose_source_only(run_dir, snapshot, log, form, words, model)
+    card = empty_card(form)
     record: dict = {"date": date.today().isoformat(), "pipeline": f"skillcard {__version__}"}
     notes = run_dir / "composition"
     notes.mkdir(exist_ok=True)
@@ -444,7 +456,7 @@ def compose(run_dir: Path, model=None) -> dict:
             "are filled, every other slot was not examined"
         )
     else:
-        system = instruction(template)
+        system = instruction(form, words)
         user = material(run_dir, snapshot, log)
         (notes / "instruction.txt").write_text(system, encoding="utf-8")
         (notes / "material.txt").write_text(user, encoding="utf-8")
@@ -500,7 +512,12 @@ def compose(run_dir: Path, model=None) -> dict:
 
 
 def _compose_source_only(
-    run_dir: Path, snapshot: dict, log: list[dict], template: dict, model=None
+    run_dir: Path,
+    snapshot: dict,
+    log: list[dict],
+    form: dict,
+    words: dict[str, list[str]],
+    model=None,
 ) -> dict:
     """Write a source-specific supplement linked to the existing content card."""
     reference = snapshot.get("known", {}).get("reuse_card")
@@ -516,7 +533,7 @@ def _compose_source_only(
     if not compatible_content(snapshot, card_content_record(existing)):
         raise ValueError("the source-only content card does not match the identified content")
 
-    model_form = source_only_form(template["card"])
+    model_form = source_only_form(form)
     notes = run_dir / "composition"
     notes.mkdir(exist_ok=True)
     record: dict = {"date": date.today().isoformat(), "pipeline": f"skillcard {__version__}"}
@@ -533,7 +550,7 @@ def _compose_source_only(
         sections = empty_form(model_form)
         named = {}
     else:
-        system = instruction(template, model_form)
+        system = instruction(form, words, model_form)
         user = source_material(run_dir, snapshot)
         (notes / "instruction.txt").write_text(system, encoding="utf-8")
         (notes / "material.txt").write_text(user, encoding="utf-8")
@@ -562,7 +579,7 @@ def _compose_source_only(
 
     # The declared license is still a pipeline-computed value. The registry/repository
     # license and the other ownership fields remain in this source's supplement.
-    computed = empty_card(template)
+    computed = empty_card(form)
     fill_by_pipeline(computed, snapshot, log, run_dir, by)
     ownership = _group(sections, "who_stands_behind_it", "license")
     computed_license = _group(computed, "who_stands_behind_it", "license")
@@ -572,13 +589,17 @@ def _compose_source_only(
     write_json(notes / "record.json", record)
     supplement = {
         "kind": "source-specific supplement",
-        "schema": SCHEMA,
+        "schema": schema_version(),
         "content_card": reference,
         "content_identity": snapshot["identity_handoff"]["content_identity"],
         "source_identity": snapshot.get("source_identity"),
         "source": snapshot["source"],
         "sections": sections,
-        "about_this_card": {"schema": SCHEMA, "date": date.today().isoformat(), "by": by},
+        "about_this_card": {
+            "schema": schema_version(),
+            "date": date.today().isoformat(),
+            "by": by,
+        },
     }
     evidence.extend(
         [

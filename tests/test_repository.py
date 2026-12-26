@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from conftest import git
 
-from skillcard import read_json, read_template, write_json
+from skillcard import card_form, read_json, read_schema, write_json
 from skillcard.cli import run
 from skillcard.identify import (
     AlreadyKnown,
@@ -490,7 +490,7 @@ def test_source_only_run_keeps_the_observation_without_composing_a_duplicate_car
     snapshot = read_json(second / "snapshot.json")
     index = IdentityIndex(out / "identity-index.json")
     supplement = read_json(second / "source-card.json")
-    source_form = source_only_form(read_template()["card"])
+    source_form = source_only_form(card_form(read_schema()))
 
     assert snapshot["known"]["action"] == "SOURCE_ONLY"
     assert snapshot["known"]["reuse_card"] == f"{first.name}/card.json"

@@ -9,9 +9,6 @@ import yaml
 
 __version__ = "0.1.0.dev0"
 
-SCHEMA = "Skill Card v1.3"
-SUPPORTED_SCHEMAS = ("Skill Card v1.2", SCHEMA)
-
 # The name of the rule that turns the files of a skill into one hash. A hash is only compared
 # with a hash made by the same rule. The rule itself is described in identify.py.
 HASH_SCHEME = "skill-tree-v2"
@@ -47,18 +44,96 @@ def write_json(path: Path, data: object) -> None:
 
 
 def schema_dir() -> Path:
-    """Return the ``schema/`` folder of this checkout, with the card template and the guides."""
+    """Return the ``schema/`` folder of this checkout, with the versioned card schemas."""
     folder = Path(__file__).resolve().parents[2] / "schema"
-    if not (folder / "card-template.json").is_file():
+    if not (folder / "latest").is_file():
         raise FileNotFoundError(
             "the schema folder was not found, the pipeline runs from a checkout of the repository"
         )
     return folder
 
 
-def read_template() -> dict:
-    """Read the card template, the one place that writes down the shape of ``card.json``."""
-    return read_json(schema_dir() / "card-template.json")
+def schema_version_dir() -> Path:
+    """Return the folder of the current card schema, its prose spec and its guides."""
+    card_dir = schema_dir() / "card"
+    version = (schema_dir() / "latest").read_text(encoding="utf-8").strip()
+    return card_dir / version
+
+
+def read_schema() -> dict:
+    """Read the current card schema, the one place that writes down the shape of ``card.json``."""
+    return read_json(schema_version_dir() / "card.schema.json")
+
+
+def schema_version() -> str:
+    """Return the version declared by the current card schema."""
+    version = read_schema().get("version")
+    if not isinstance(version, str) or not version.strip():
+        raise ValueError("card.schema.json has no version")
+    return version
+
+
+def supported_schemas() -> tuple[str, ...]:
+    """Return the schema names accepted by the pipeline."""
+    return ("Skill Card v1.2", schema_version())
+
+
+def card_form(schema: dict) -> dict:
+    """Derive the card's nested instruction form from its JSON Schema."""
+
+    def form(slot: dict) -> object:
+        if slot.get("type") == "object":
+            return {key: form(value) for key, value in slot["properties"].items()}  # tasks -> anyof
+
+        alternatives = slot.get("anyOf", [])
+        arrays = [
+            item for item in alternatives if item.get("type") == "array"
+        ]  # creates list from tas options
+        if slot.get("type") == "array":
+            arrays = [slot]  # says arrays = tasks which is a list of dicts
+        if arrays:
+            if len(arrays) != 1 or any(
+                item.get("type") != "array" and item.get("$ref") != "#/$defs/empty_word"
+                for item in alternatives
+            ):
+                raise ValueError("unsupported array alternatives in card schema")
+            items = arrays[0]["items"]
+            return [form(item) for item in items["oneOf"]] if "oneOf" in items else [form(items)]
+
+        if "description" not in slot:
+            raise ValueError("card schema slot has no instruction")
+
+        return slot["description"]
+
+    if schema.get("type") != "object":
+        raise ValueError("card schema must describe an object")
+    return {key: form(value) for key, value in schema["properties"].items()}
+
+
+def word_lists(schema: dict) -> dict[str, list[str]]:
+    """Derive the fixed word lists for the model from the schema's enum values."""
+    lists: dict[str, list[str]] = {}
+
+    def visit(slot: dict, path: str) -> None:
+        if "enum" in slot:
+            words = [word for word in slot["enum"] if word != "other" and word not in EMPTY_WORDS]
+            if words:
+                lists[path] = words
+            return
+        if slot.get("type") == "object":
+            for key, child in slot["properties"].items():
+                visit(child, f"{path}.{key}" if path else key)
+            return
+        alternatives = [slot] if slot.get("type") == "array" else slot.get("anyOf", [])
+        for alternative in alternatives:
+            if alternative.get("type") == "array":
+                visit(alternative["items"], f"{path}[]")
+
+    if schema.get("type") != "object":
+        raise ValueError("card schema must describe an object")
+    for key, value in schema["properties"].items():
+        visit(value, key)
+    return lists
 
 
 def read_frontmatter(text: str) -> dict:

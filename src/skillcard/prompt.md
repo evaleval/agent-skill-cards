@@ -23,7 +23,7 @@ A Skill Card is a documentation card for one agent skill. It tells a person or a
 
 The template below shows the card as JSON. Every slot holds an instruction. Replace each instruction with the value. Keep every key, add none, and keep the order.
 
-- A list in the template shows the form of one item. Write as many items as the skill has, or one of the four empty words in place of the whole list.
+- A list in the template shows the form of one item. Where a list shows several forms, an item follows one of them. Write as many items as the skill has, or one of the four empty words in place of the whole list.
 - Where an instruction says "a word from the list", use a word from `word_lists` for that slot. If none fits, write `other`.
 - A slot whose instruction starts with "Filled by the pipeline" is not yours to fill. Write `not examined` there. The pipeline replaces it.
 - A value is plain text on one line. No Markdown, no line breaks, no links in brackets. Quote names, commands, hosts, paths and variable names exactly as the files write them.

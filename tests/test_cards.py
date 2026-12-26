@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from skillcard import schema_version
 from skillcard.cli import run
 from skillcard.identify import place_of_location
 from skillcard.validate import card_checks, main
@@ -36,7 +37,7 @@ def card(skill: Path, tmp_path: Path) -> dict:
 
 
 def test_a_generated_card_passes_the_card_checks(card: dict) -> None:
-    assert card["schema"] == "Skill Card v1.3"
+    assert card["schema"] == schema_version()
     assert failed(card) == []
 
 
