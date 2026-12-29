@@ -46,7 +46,7 @@ def write_json(path: Path, data: object) -> None:
 def schema_dir() -> Path:
     """Return the ``schema/`` folder of this checkout, with the versioned card schemas."""
     folder = Path(__file__).resolve().parents[2] / "schema"
-    if not (folder / "latest").is_file():
+    if not (folder / "card" / "latest").is_file():
         raise FileNotFoundError(
             "the schema folder was not found, the pipeline runs from a checkout of the repository"
         )
@@ -56,7 +56,7 @@ def schema_dir() -> Path:
 def schema_version_dir() -> Path:
     """Return the folder of the current card schema, its prose spec and its guides."""
     card_dir = schema_dir() / "card"
-    version = (schema_dir() / "latest").read_text(encoding="utf-8").strip()
+    version = (card_dir / "latest").read_text(encoding="utf-8").strip()
     return card_dir / version
 
 
@@ -78,19 +78,31 @@ def supported_schemas() -> tuple[str, ...]:
     return ("Skill Card v1.2", schema_version())
 
 
+def _resolve_ref(slot: dict, defs: dict) -> dict:
+    while "$ref" in slot:
+        ref = slot["$ref"]
+        if not isinstance(ref, str) or not ref.startswith("#/$defs/"):
+            raise ValueError(f"unsupported schema reference {ref}")
+        target = defs.get(ref.removeprefix("#/$defs/"))
+        if not isinstance(target, dict):
+            raise TypeError(f"unknown schema definition {ref}")
+        slot = {**target, **{key: value for key, value in slot.items() if key != "$ref"}}
+    return slot
+
+
 def card_form(schema: dict) -> dict:
     """Derive the card's nested instruction form from its JSON Schema."""
+    defs = schema.get("$defs", {})
 
     def form(slot: dict) -> object:
+        slot = _resolve_ref(slot, defs)
         if slot.get("type") == "object":
-            return {key: form(value) for key, value in slot["properties"].items()}  # tasks -> anyof
+            return {key: form(value) for key, value in slot["properties"].items()}
 
         alternatives = slot.get("anyOf", [])
-        arrays = [
-            item for item in alternatives if item.get("type") == "array"
-        ]  # creates list from tas options
+        arrays = [item for item in alternatives if item.get("type") == "array"]
         if slot.get("type") == "array":
-            arrays = [slot]  # says arrays = tasks which is a list of dicts
+            arrays = [slot]
         if arrays:
             if len(arrays) != 1 or any(
                 item.get("type") != "array" and item.get("$ref") != "#/$defs/empty_word"
@@ -113,8 +125,10 @@ def card_form(schema: dict) -> dict:
 def word_lists(schema: dict) -> dict[str, list[str]]:
     """Derive the fixed word lists for the model from the schema's enum values."""
     lists: dict[str, list[str]] = {}
+    defs = schema.get("$defs", {})
 
     def visit(slot: dict, path: str) -> None:
+        slot = _resolve_ref(slot, defs)
         if "enum" in slot:
             words = [word for word in slot["enum"] if word != "other" and word not in EMPTY_WORDS]
             if words:

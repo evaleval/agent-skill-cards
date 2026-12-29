@@ -50,9 +50,9 @@ SECTIONS = {
             "models": "not declared",
             "capabilities": "not declared",
             "fits": {
-                "Agent Skills specification": "fits, name 11 characters",
+                "agent_skills_specification": "fits, name 11 characters",
                 "Codex": "fits, SKILL.md is 200 bytes",
-                "Claude Code": "fits, 9 lines",
+                "claude_code": "fits, 9 lines",
                 "ClawHub": "fits, folder 308 bytes",
             },
         },

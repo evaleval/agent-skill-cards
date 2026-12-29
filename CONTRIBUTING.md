@@ -107,9 +107,9 @@ These come from the README and every phase must keep them.
 ## Contributing cards
 
 - Cards under `cards/` are named `<owner>-<skill>-<short commit>.json` with a matching `.md`, and both files must be committed together.
-- Check committed cards with `python -m skillcard.validate cards/*.json`. It checks that the card names the schema it follows, has the seven sections and the slots of `schema/card-template.json`, has a content hash that matches its own file list, and has no blank values. CI runs it on every card. It cannot compare the file list with the skill's files, because those are not stored with the card. That check runs only during the pipeline.
+- Check committed cards with `python -m skillcard.validate cards/*.json`. It checks that the card names the schema it follows, has the seven sections and the slots derived from the current JSON Schema.
 - Generate them with the pipeline (`skillcard <skill folder>`) rather than by hand, and commit the output of a run that passed validation.
-- Every value on a card must be supported by the skill's files or by a collected source. Follow the guides in [schema/guides/](schema/guides/). Do not fill in a value you cannot support; say that it is not known.
+- Every value on a card must be supported by the skill's files or by a collected source. Follow the guides in [schema/card/[version]/guides/](schema/card/[version]/guides/). Do not fill in a value you cannot support; say that it is not known.
 - Cards are model-generated and have **not** been reviewed by the authors of the skills unless a card says so. If you are the author of a skill, or you have reviewed a card, say so in your PR.
 - A card is about one version of a skill (the commit in its name). When a skill changes, add a new card rather than editing the old one.
 

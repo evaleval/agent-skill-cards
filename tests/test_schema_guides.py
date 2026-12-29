@@ -9,7 +9,7 @@ SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schema"
 
 def test_the_active_schema_version_folder_comes_from_latest() -> None:
     """The schema, its prose spec and its guides all resolve through the latest pointer."""
-    latest = (SCHEMA_DIR / "latest").read_text(encoding="utf-8").strip()
+    latest = (SCHEMA_DIR / "card/latest").read_text(encoding="utf-8").strip()
     assert schema_version_dir() == SCHEMA_DIR / "card" / latest
 
 

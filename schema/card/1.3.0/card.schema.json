@@ -86,16 +86,7 @@
                     "description": "One kind of result, in a few words."
                   },
                   "kind": {
-                    "enum": [
-                      "information",
-                      "recommendation",
-                      "action",
-                      "other",
-                      "none",
-                      "not declared",
-                      "not examined",
-                      "unknown"
-                    ],
+                    "$ref": "#/$defs/output_kind",
                     "description": "A word from the list. information is anything handed back or written as a file, recommendation is advice the user decides on, action is a change to something outside, such as a deployment, a sent message or a database change."
                   },
                   "form": {
@@ -219,72 +210,10 @@
               "items": {
                 "oneOf": [
                   {
-                    "type": "object",
-                    "required": [
-                      "registry",
-                      "installs",
-                      "first_seen",
-                      "counts",
-                      "read"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "registry": {
-                        "type": "string",
-                        "description": "skills.sh"
-                      },
-                      "installs": {
-                        "type": "string",
-                        "description": "The install count exactly as the listing shows it."
-                      },
-                      "first_seen": {
-                        "type": "string",
-                        "description": "The date the listing gives for when the skill was first seen, or not declared."
-                      },
-                      "counts": {
-                        "type": "string",
-                        "description": "What the count belongs to, for example the skill."
-                      },
-                      "read": {
-                        "type": "string",
-                        "description": "The date the listing was read."
-                      }
-                    }
+                    "$ref": "#/$defs/adoption_skills_sh"
                   },
                   {
-                    "type": "object",
-                    "required": [
-                      "registry",
-                      "stars",
-                      "forks",
-                      "counts",
-                      "read"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "registry": {
-                        "type": "string",
-                        "description": "GitHub"
-                      },
-                      "stars": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "The number of stars, as a number."
-                      },
-                      "forks": {
-                        "type": "integer",
-                        "minimum": 0,
-                        "description": "The number of forks, as a number."
-                      },
-                      "counts": {
-                        "type": "string",
-                        "description": "What the counts belong to, for example the anthropics/skills repository, which holds other skills too."
-                      },
-                      "read": {
-                        "type": "string",
-                        "description": "The date the record was read."
-                      }
-                    }
+                    "$ref": "#/$defs/adoption_github"
                   }
                 ]
               }
@@ -342,28 +271,56 @@
             "fits": {
               "type": "object",
               "required": [
-                "Agent Skills specification",
+                "agent_skills_specification",
                 "Codex",
-                "Claude Code",
+                "claude_code",
                 "ClawHub"
               ],
               "additionalProperties": false,
               "properties": {
-                "Agent Skills specification": {
+                "agent_skills_specification": {
                   "description": "One line that starts with fits, fits with a display cut, does not fit or not checked, followed by the sizes that decide it. The rules are in the Requirements guide and the sizes are measured by the pipeline.",
-                  "$ref": "#/$defs/fits_value"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    },
+                    {
+                      "$ref": "#/$defs/fits_pattern"
+                    }
+                  ]
                 },
                 "Codex": {
                   "description": "One line of the same form for Codex.",
-                  "$ref": "#/$defs/fits_value"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    },
+                    {
+                      "$ref": "#/$defs/fits_pattern"
+                    }
+                  ]
                 },
-                "Claude Code": {
+                "claude_code": {
                   "description": "One line of the same form for Claude Code.",
-                  "$ref": "#/$defs/fits_value"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    },
+                    {
+                      "$ref": "#/$defs/fits_pattern"
+                    }
+                  ]
                 },
                 "ClawHub": {
                   "description": "One line of the same form for ClawHub.",
-                  "$ref": "#/$defs/fits_value"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    },
+                    {
+                      "$ref": "#/$defs/fits_pattern"
+                    }
+                  ]
                 }
               }
             }
@@ -388,17 +345,7 @@
                     "description": "The name of one package, runtime, binary or piece of hardware."
                   },
                   "kind": {
-                    "enum": [
-                      "package",
-                      "runtime",
-                      "binary",
-                      "hardware",
-                      "other",
-                      "none",
-                      "not declared",
-                      "not examined",
-                      "unknown"
-                    ],
+                    "$ref": "#/$defs/software_dependency_kind",
                     "description": "A word from the list."
                   },
                   "version": {
@@ -442,17 +389,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "enum": [
-                      "API key",
-                      "token",
-                      "password",
-                      "certificate",
-                      "other",
-                      "none",
-                      "not declared",
-                      "not examined",
-                      "unknown"
-                    ],
+                    "$ref": "#/$defs/credential_kind",
                     "description": "A word from the list."
                   },
                   "name": {
@@ -519,8 +456,15 @@
                   "description": "Filled by the pipeline. The estimated tokens of SKILL.md."
                 },
                 "on_demand": {
-                  "type": "integer",
-                  "minimum": 0,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "$ref": "#/$defs/empty_word"
+                    }
+                  ],
                   "description": "Filled by the pipeline. The estimated tokens of the files under on_demand_files."
                 },
                 "on_demand_files": {
@@ -817,18 +761,7 @@
                         "description": "One tool, command, program, server or permission the skill uses, as the files name it."
                       },
                       "kind": {
-                        "enum": [
-                          "agent tool",
-                          "shell command",
-                          "program",
-                          "external server",
-                          "permission",
-                          "other",
-                          "none",
-                          "not declared",
-                          "not examined",
-                          "unknown"
-                        ],
+                        "$ref": "#/$defs/tool_kind",
                         "description": "A word from the list."
                       },
                       "for": {
@@ -1515,12 +1448,7 @@
                     "description": "Filled by the pipeline. The sha256 of its content."
                   },
                   "kind": {
-                    "enum": [
-                      "script",
-                      "document",
-                      "data",
-                      "binary"
-                    ],
+                    "$ref": "#/$defs/file_kind",
                     "description": "Filled by the pipeline. A word from the list."
                   },
                   "file_type": {
@@ -1625,16 +1553,137 @@
         "unknown"
       ]
     },
-    "fits_value": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/empty_word"
-        },
-        {
-          "type": "string",
-          "pattern": "^(fits with a display cut|fits|does not fit|not checked)\\b"
-        }
+    "output_kind": {
+      "enum": [
+        "information",
+        "recommendation",
+        "action",
+        "other",
+        "none",
+        "not declared",
+        "not examined",
+        "unknown"
       ]
+    },
+    "software_dependency_kind": {
+      "enum": [
+        "package",
+        "runtime",
+        "binary",
+        "hardware",
+        "other",
+        "none",
+        "not declared",
+        "not examined",
+        "unknown"
+      ]
+    },
+    "credential_kind": {
+      "enum": [
+        "API key",
+        "token",
+        "password",
+        "certificate",
+        "other",
+        "none",
+        "not declared",
+        "not examined",
+        "unknown"
+      ]
+    },
+    "tool_kind": {
+      "enum": [
+        "agent tool",
+        "shell command",
+        "program",
+        "external server",
+        "permission",
+        "other",
+        "none",
+        "not declared",
+        "not examined",
+        "unknown"
+      ]
+    },
+    "file_kind": {
+      "enum": [
+        "script",
+        "document",
+        "data",
+        "binary"
+      ]
+    },
+    "fits_pattern": {
+      "type": "string",
+      "pattern": "^(fits with a display cut|fits|does not fit|not checked)\\b"
+    },
+    "adoption_skills_sh": {
+      "type": "object",
+      "required": [
+        "registry",
+        "installs",
+        "first_seen",
+        "counts",
+        "read"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "skills.sh"
+        },
+        "installs": {
+          "type": "string",
+          "description": "The install count exactly as the listing shows it."
+        },
+        "first_seen": {
+          "type": "string",
+          "description": "The date the listing gives for when the skill was first seen, or not declared."
+        },
+        "counts": {
+          "type": "string",
+          "description": "What the count belongs to, for example the skill."
+        },
+        "read": {
+          "type": "string",
+          "description": "The date the listing was read."
+        }
+      }
+    },
+    "adoption_github": {
+      "type": "object",
+      "required": [
+        "registry",
+        "stars",
+        "forks",
+        "counts",
+        "read"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "string",
+          "description": "GitHub"
+        },
+        "stars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of stars, as a number."
+        },
+        "forks": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of forks, as a number."
+        },
+        "counts": {
+          "type": "string",
+          "description": "What the counts belong to, for example the anthropics/skills repository, which holds other skills too."
+        },
+        "read": {
+          "type": "string",
+          "description": "The date the record was read."
+        }
+      }
     }
   }
 }

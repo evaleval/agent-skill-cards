@@ -46,8 +46,3 @@ target-version = "py311"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-
-[dependency-groups]
-dev = [
-    "pytest>=9.2.0",
-]

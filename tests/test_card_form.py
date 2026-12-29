@@ -13,7 +13,7 @@ SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schema"
 
 def test_schema_version_reads_the_current_schema() -> None:
     """The schema version matches the latest pointer."""
-    assert schema_version() == (SCHEMA_DIR / "latest").read_text(encoding="utf-8").strip()
+    assert schema_version() == (SCHEMA_DIR / "card/latest").read_text(encoding="utf-8").strip()
 
 
 @pytest.mark.parametrize("version", [None, "", " ", 13])

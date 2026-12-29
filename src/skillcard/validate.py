@@ -121,6 +121,16 @@ def card_checks(card: dict) -> list[dict]:
     """Checks that need only the card, so they also run on a card that is already committed."""
     current_schema = schema_version()
     card = copy.deepcopy(card)
+    needs = card.get("what_it_needs")
+    compatibility = needs.get("compatibility") if isinstance(needs, dict) else None
+    fits = compatibility.get("fits") if isinstance(compatibility, dict) else None
+    if isinstance(fits, dict):
+        for old, new in (
+            ("Agent Skills specification", "agent_skills_specification"),
+            ("Claude Code", "claude_code"),
+        ):
+            if old in fits and new not in fits:
+                fits[new] = fits.pop(old)
     which = card.get("which_files")
     if isinstance(which, dict):
         version = which.get("version")
