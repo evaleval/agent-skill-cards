@@ -122,7 +122,19 @@ If you wrote a skill and a card about it is wrong, or you want it removed, open 
 1. Open an issue describing the problem and the proposed change.
 2. Wait for a maintainer to agree to the approach.
 3. In the PR, update the schema, the affected filling guides, the pipeline and the tests together, and say whether existing cards need to be regenerated.
-4. Bump the schema version following [CHANGELOG.md](CHANGELOG.md).
+4. Bump the schema version using the rules below and add an entry to [schema/CHANGELOG.md](schema/CHANGELOG.md).
+
+### Schema version bumps
+
+Bump the schema version based on what changes for existing cards. A human decides; the table is a guide, not an automated check.
+
+| Bump | When | Examples |
+|---|---|---|
+| Major | A card valid under the old schema is now invalid | rename or remove a field, make an optional field required, change a type, narrow an `enum`, add a required field |
+| Minor | Old cards stay valid, and the schema says more | new optional field, new `enum` value, new section |
+| Patch | What validates does not change | fix a description or typo, clarify a guide |
+
+A guide change that alters what a field should contain is at least minor.
 
 ## Pull request checklist
 
