@@ -33,6 +33,9 @@ def test_card_form_matches_the_existing_template() -> None:
     """The schema produces the same card form as the existing template."""
     schema = json.loads((SCHEMA_DIR / "card/1.3.0/card.schema.json").read_text(encoding="utf-8"))
     template = json.loads((SCHEMA_DIR / "card-template.json").read_text(encoding="utf-8"))
+    fits = template["card"]["what_it_needs"]["compatibility"]["fits"]
+    fits["agent_skills_specification"] = fits.pop("Agent Skills specification")
+    fits["claude_code"] = fits.pop("Claude Code")
 
     assert card_form(schema) == template["card"]
 

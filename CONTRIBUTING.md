@@ -126,7 +126,7 @@ If you wrote a skill and a card about it is wrong, or you want it removed, open 
 
 ### Schema version bumps
 
-Bump the schema version based on what changes for existing cards. A human decides; the table is a guide, not an automated check.
+Bump the schema version based on what changes for existing cards. A human decides; the table is a guide.
 
 | Bump | When | Examples |
 |---|---|---|
