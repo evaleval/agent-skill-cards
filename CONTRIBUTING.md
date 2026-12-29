@@ -46,7 +46,7 @@ If a hook changes a file, review the change, stage it and commit again. CI fails
 
 ### Secret detection
 
-The hooks include [IBM detect-secrets](https://github.com/ibm/detect-secrets), which blocks a commit that adds something that looks like a password, key or token. It compares against [`.secrets.baseline`](.secrets.baseline), which lists findings that were reviewed and are not secrets. Currently these are 23 matches in the cards: mostly the name of the schema's credentials field, plus one example command.
+The hooks include [IBM detect-secrets](https://github.com/ibm/detect-secrets), which blocks a commit that adds something that looks like a password, key or token. It compares against [`.secrets.baseline`](.secrets.baseline), which lists findings that were reviewed and are not secrets. Currently these are 23 matches in the cards: mostly the name of the schema's credentials field, plus one example command. One more match is the same field name in `schema/card-template.json`.
 
 The hex-string check is turned off in the baseline, because every card stores SHA-256 file hashes, which look like secrets.
 
@@ -107,9 +107,9 @@ These come from the README and every phase must keep them.
 ## Contributing cards
 
 - Cards under `cards/` are named `<owner>-<skill>-<short commit>.json` with a matching `.md`, and both files must be committed together.
-- Check committed cards with `python -m skillcard.validate cards/*.json`. It checks that the card names the schema it follows, has the seven sections, has a content hash that matches its own file list, and has no blank values. CI runs it on every card. It cannot compare the file list with the skill's files, because those are not stored with the card. That check runs only during the pipeline.
+- Check committed cards with `python -m skillcard.validate cards/*.json`. It checks that the card names the schema it follows, has the seven sections and the slots derived from the current JSON Schema.
 - Generate them with the pipeline (`skillcard <skill folder>`) rather than by hand, and commit the output of a run that passed validation.
-- Every value on a card must be supported by the skill's files or by a collected source. Follow the guides in [schema/guides/](schema/guides/). Do not fill in a value you cannot support; say that it is not known.
+- Every value on a card must be supported by the skill's files or by a collected source. Follow the guides in [schema/card/[version]/guides/](schema/card/[version]/guides/). Do not fill in a value you cannot support; say that it is not known.
 - Cards are model-generated and have **not** been reviewed by the authors of the skills unless a card says so. If you are the author of a skill, or you have reviewed a card, say so in your PR.
 - A card is about one version of a skill (the commit in its name). When a skill changes, add a new card rather than editing the old one.
 
@@ -122,7 +122,19 @@ If you wrote a skill and a card about it is wrong, or you want it removed, open 
 1. Open an issue describing the problem and the proposed change.
 2. Wait for a maintainer to agree to the approach.
 3. In the PR, update the schema, the affected filling guides, the pipeline and the tests together, and say whether existing cards need to be regenerated.
-4. Bump the schema version following [CHANGELOG.md](CHANGELOG.md).
+4. Bump the schema version using the rules below and add an entry to [schema/CHANGELOG.md](schema/CHANGELOG.md).
+
+### Schema version bumps
+
+Bump the schema version based on what changes for existing cards. A human decides; the table is a guide.
+
+| Bump | When | Examples |
+|---|---|---|
+| Major | A card valid under the old schema is now invalid | rename or remove a field, make an optional field required, change a type, narrow an `enum`, add a required field |
+| Minor | Old cards stay valid, and the schema says more | new optional field, new `enum` value, new section |
+| Patch | What validates does not change | fix a description or typo, clarify a guide |
+
+A guide change that alters what a field should contain is at least minor.
 
 ## Pull request checklist
 
